@@ -1,0 +1,26 @@
+services:
+  web:
+    build: .
+    container_name: github_api_web
+    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && gunicorn github_api_project.wsgi:application --bind 0.0.0.0:8000"
+    volumes:
+      - .:/code
+    env_file:
+      - .env
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+
+  db:
+    image: postgres:15
+    container_name: github_api_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+volumes:
+  postgres_data:
